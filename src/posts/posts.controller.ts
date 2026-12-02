@@ -1,5 +1,7 @@
 import { Body, Controller, Get,Post,Query,Patch,Param,ParseIntPipe,Delete } from '@nestjs/common';
 import { PostsService } from './posts.service';
+import { updatePostDto } from './dto/update-post.dto';
+import { CreatePostDto } from './dto/create-post.dto';
 @Controller('posts')
 export class PostsController {
     constructor(private readonly postsService: PostsService) {}
@@ -12,17 +14,16 @@ export class PostsController {
         return this.postsService.findOne(id)
     }
     @Post()
-    create(@Body() body: { title: string; content: string }) {
+    create(@Body() body:CreatePostDto) {
     return this.postsService.create(body);
 }
     @Patch(':id')
     update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { title?: string; content?: string },
+    @Body() body:  updatePostDto,
     ) {
     return this.postsService.update(id, body);
     }
-
 
     @Delete(':id')
     remove(@Param('id', ParseIntPipe) id: number) {
