@@ -7,7 +7,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule,ConfigService } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 @Module({
-  imports: [
+  imports: [ConfigModule.forRoot({
+  isGlobal: true,
+}),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
