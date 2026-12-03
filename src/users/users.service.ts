@@ -9,9 +9,10 @@ export class UsersService {
     @InjectRepository(User)
     private userRepository: Repository<User>,
   ) {}
+
+
     async create(name: string, email: string, password: string) {
     const hashedPassword = await bcrypt.hash(password, 10);
-
     const user = this.userRepository.create({
       name,
       email,
@@ -25,5 +26,19 @@ export class UsersService {
     return this.userRepository.findOne({
       where: { email },
     });
-}
+    }
+
+    async onModuleInit() {
+    const existingUser = await this.findByEmail('demo@blog.com');
+
+    if (!existingUser) {
+      await this.create(
+        'Demo User',
+        'demo@blog.com',
+        'Demo@123',
+      );
+
+      console.log('Demo user created successfully');
+    }
+  }
 }
