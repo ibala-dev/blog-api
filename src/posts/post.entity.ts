@@ -1,16 +1,24 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
-export class User {
+export class Post {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column()
-  name: string;
+  title: string;
 
-  @Column({ unique: true })
-  email: string;
+  @Column('text')
+  content: string;
 
   @Column()
-  password: string; // stored as a bcrypt hash, never plain text
+  author: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
 }
