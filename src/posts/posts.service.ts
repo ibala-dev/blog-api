@@ -1,16 +1,16 @@
 import { Injectable,NotFoundException } from '@nestjs/common';
-import { Post } from './post.entity';
 import { updatePostDto } from './dto/update-post.dto';
 import { Repository } from 'typeorm';
 import { InjectRepository} from '@nestjs/typeorm';
-import { User } from '../users/user.entity';
+import { Post } from './post.entity';
 
 @Injectable()
 export class PostsService {
   constructor(
-      @InjectRepository(User)
-      private userRepository: Repository<User>,
+      @InjectRepository(Post)
+      private postRepository: Repository<Post>,
     ) {}
+    
     private posts:Post [] = []
     private nextId = 1
  
