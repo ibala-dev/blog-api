@@ -6,9 +6,10 @@
   import { DATABASE } from '../database/database.provider';
   import { posts } from '../database/posts.schema';
   import { eq } from 'drizzle-orm';
-  import { CreatePostDto } from '../dto/create-post.dto';
-  import { UpdatePostDto } from '../dto/update-post.dto';
+  import { CreatePostDto } from './dto/create-post.dto';
+  import {UpdatePostDto} from './dto/update-post.dto'
   @Injectable()
+
   export class PostsService {
     constructor(
       @Inject(DATABASE)
