@@ -1,51 +1,72 @@
-import { Injectable,NotFoundException } from '@nestjs/common';
-import { updatePostDto } from './dto/update-post.dto';
-import { Repository } from 'typeorm';
-import { InjectRepository} from '@nestjs/typeorm';
-import { Post } from './post.entity';
-
-@Injectable()
-export class PostsService {
-  constructor(
-      @InjectRepository(Post)
-      private postRepository: Repository<Post>,
+  import {
+    Injectable,
+    NotFoundException,
+    Inject,
+  } from '@nestjs/common';
+  import { DATABASE } from '../database/database.provider';
+  import { posts } from '../database/posts.schema';
+  import { eq } from 'drizzle-orm';
+  import { CreatePostDto } from '../dto/create-post.dto';
+  import { UpdatePostDto } from '../dto/update-post.dto';
+  @Injectable()
+  export class PostsService {
+    constructor(
+      @Inject(DATABASE)
+      private readonly db: any,
     ) {}
-    
-    private posts:Post [] = []
-    private nextId = 1
- 
-    findAll():Post[]{
-        return this.posts;
+
+    async findAll() {
+      return this.db.select().from(posts);
+    }
+    async findOne(id: number) {
+      const [post] = await this.db
+        .select()
+        .from(posts)
+        .where(eq(posts.id, id));
+
+      if (!post) {
+        throw new NotFoundException(
+          `Post with id ${id} not found`,
+        );
+      }
+
+      return post;
     }
 
-     findOne(id: number): Post {
-    const post = this.posts.find((p) => p.id === id);
-    if (!post) {
-      throw new NotFoundException(`Post with id ${id} not found`);
+    async create(dto: CreatePostDto) {
+      const [post] = await this.db
+        .insert(posts)
+        .values({
+          title: dto.title,
+          content: dto.content,
+          author: dto.author,
+        })
+        .returning();
+
+      return post;
     }
-    return post;
-  }
-    create(dto: { title: string; content: string }): Post {
-    const post: Post = {
-      id: this.nextId++,
-      title: dto.title,
-      content: dto.content,
-      author: 'Anonymous', 
-      createdAt: new Date(),
-    };
-    this.posts.push(post);
-    return post;
-  }
 
-  update(id: number, dto: updatePostDto): Post {
-    const post = this.findOne(id); 
-    Object.assign(post, dto);
-    return post;
-  }
+    async update(id: number, dto: UpdatePostDto) {
+      await this.findOne(id);
 
-  remove(id: number): void {
-    const post = this.findOne(id); // throws 404 if missing
-    this.posts = this.posts.filter((p) => p.id !== post.id);
-  }
-}
+      const [updatedPost] = await this.db
+        .update(posts)
+        .set(dto)
+        .where(eq(posts.id, id))
+        .returning();
 
+      return updatedPost;
+    }
+
+    async remove(id: number) {
+      await this.findOne(id);
+
+      await this.db
+        .delete(posts)
+        .where(eq(posts.id, id));
+
+      return {
+        message: 'Post deleted successfully',
+      };
+    }
+  }
