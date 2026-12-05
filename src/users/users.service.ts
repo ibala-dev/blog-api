@@ -1,44 +1,50 @@
-import { Injectable } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './user.entity';
+import {
+  Injectable,
+  Inject,
+} from '@nestjs/common';
+
+import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
+
+import { DATABASE } from '../database/database.provider';
+import { user } from '../database/user.schema';
+
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User)
-    private userRepository: Repository<User>,
+    @Inject(DATABASE)
+    private readonly db: any,
   ) {}
 
-
-    async create(name: string, email: string, password: string) {
+  // Create user
+  async create(
+    name: string,
+    email: string,
+    password: string,
+  ) {
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = this.userRepository.create({
-      name,
-      email,
-      password: hashedPassword,
-    });
 
-    return this.userRepository.save(user);
+    const [newUser] = await this.db
+      .insert(user)
+      .values({
+        name,
+        email,
+        password: hashedPassword,
+      })
+      .returning();
+
+    return newUser;
   }
 
-    async findByEmail(email: string) {
-    return this.userRepository.findOne({
-      where: { email },
-    });
-    }
+  // Find user by email
+  async findByEmail(email: string) {
+    const [existingUser] = await this.db
+      .select()
+      .from(user)
+      .where(eq(user.email, email));
 
-    async onModuleInit() {
-    const existingUser = await this.findByEmail('demo@blog.com');
-
-    if (!existingUser) {
-      await this.create(
-        'Demo User',
-        'demo@blog.com',
-        'Demo@123',
-      );
-
-      console.log('Demo user created successfully');
-    }
+    return existingUser ?? null;
   }
+
+
 }
