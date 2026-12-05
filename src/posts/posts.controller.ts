@@ -1,6 +1,6 @@
 import { Body, Controller, Get,Post,Query,Patch,Param,ParseIntPipe,Delete } from '@nestjs/common';
 import { PostsService } from './posts.service';
-import { updatePostDto } from './dto/update-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 import { CreatePostDto } from './dto/create-post.dto';
 @Controller('posts')
 export class PostsController {
@@ -20,7 +20,7 @@ export class PostsController {
     @Patch(':id')
     update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body:  updatePostDto,
+    @Body() body:  UpdatePostDto,
     ) {
     return this.postsService.update(id, body);
     }
