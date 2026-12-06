@@ -1,6 +1,6 @@
-# Blog API
+# BlogSpace APi
 
-A RESTful Blog API built with **NestJS, TypeScript, PostgreSQL, and Drizzle ORM**. It provides user authentication, JWT-based authorization, and blog post management.
+A RESTful BlogSpace APi built with **NestJS, TypeScript, PostgreSQL, and Drizzle ORM**. It provides user authentication, JWT-based authorization, and blog post management.
 
 ## Tech Stack
 
