@@ -10,7 +10,15 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+   async verifyToken(token: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync(token);
 
+      return payload;
+    } catch {
+      throw new UnauthorizedException('Invalid or expired token');
+    }
+  }
   async validateUser(email: string, password: string) {
     const user = await this.usersService.findByEmail(email);
 
