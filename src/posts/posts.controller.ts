@@ -1,10 +1,12 @@
-import { Body, Controller, Get,Post,Query,Patch,Param,ParseIntPipe,Delete } from '@nestjs/common';
+import { Body, Controller, Get,Post,Query,Patch,Param,ParseIntPipe,Delete,UseGuards } from '@nestjs/common';
 import { PostsService } from './posts.service';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { CreatePostDto } from './dto/create-post.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 @Controller('posts')
 export class PostsController {
     constructor(private readonly postsService: PostsService) {}
+    @UseGuards(JwtAuthGuard)
     @Get()
     ListAll(@Query('posts') posts:string){
         return this.postsService.findAll()

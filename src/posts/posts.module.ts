@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { PostsService } from './posts.service';
 import { PostsController } from './posts.controller';
-import { Post } from './post.entity';
+import { DatabaseModule } from '../database/database.module';
 @Module({
-  imports: [TypeOrmModule.forFeature([Post])],
+  imports: [DatabaseModule],
   providers: [PostsService],
-  controllers: [PostsController]
+  controllers: [PostsController],
 })
 export class PostsModule {}
