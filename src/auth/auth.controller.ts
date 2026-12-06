@@ -10,8 +10,7 @@ export class AuthController {
   @Post()
   login(@Body() loginBody: LoginDto) {
     return this.authService.login(
-      loginBody.email,
-      loginBody.password,
+      loginBody.email
     );
   }
 }
