@@ -1,97 +1,52 @@
-
 import {
-  Injectable,
-  Inject,
-  NotFoundException,
-  ForbiddenException,
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  ParseIntPipe,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-
-import { DATABASE } from '../database/database.provider';
-import { posts } from '../database/posts.schema';
-import { eq } from 'drizzle-orm';
-
+import { Request } from 'express';
+import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
-@Injectable()
-export class PostsService {
-  constructor(
-    @Inject(DATABASE)
-    private readonly db: any,
-  ) {}  
-  async findAll() {
-    return this.db
-      .select()
-      .from(posts);
+@Controller('posts')
+@UseGuards(JwtAuthGuard)
+export class PostsController {
+  constructor(private readonly postsService: PostsService) {}
+
+  @Get()
+  findAll() {
+    return this.postsService.findAll();
   }
-  async findOne(postId: number) {
-    const [post] = await this.db
-      .select()
-      .from(posts)
-      .where(eq(posts.id, postId));
 
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-
-    return post;
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.postsService.findOne(id);
   }
-  async create(userId: number, dto: CreatePostDto) {
-    const [post] = await this.db
-      .insert(posts)
-      .values({
-        ...dto,
-        userId,
-      })
-      .returning();
 
-    return post;
+  @Post()
+  create(@Req() req:any, @Body() dto: CreatePostDto) {
+    return this.postsService.create(req.user.id, dto);
   }
-  async update(
-    userId: number,
-    postId: number,
-    dto: UpdatePostDto,
+
+  @Patch(':id')
+  update(
+    @Req() req:any,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdatePostDto,
   ) {
-    const [post] = await this.db
-      .select()
-      .from(posts)
-      .where(eq(posts.id, postId));
-
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-    if (post.userId !== userId) {
-      throw new ForbiddenException(
-        'You are not the author of this post',
-      );
-    }
-    const [updatedPost] = await this.db
-      .update(posts)
-      .set(dto)
-      .where(eq(posts.id, postId))
-      .returning();
-
-    return updatedPost;
+    return this.postsService.update(req.user.id, id, dto);
   }
-  async remove(userId: number, postId: number) {
-    const [post] = await this.db
-      .select()
-      .from(posts)
-      .where(eq(posts.id, postId));
 
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-    if (post.userId !== userId) {
-      throw new ForbiddenException(
-        'You are not the author of this post',
-      );
-    }
-  const [deletedPost] = await this.db
-      .delete(posts)
-      .where(eq(posts.id, postId))
-      .returning();
-
-    return deletedPost;
+  @Delete(':id')
+  remove(@Req() req:any, @Param('id', ParseIntPipe) id: number) {
+    return this.postsService.remove(req.user.id);
   }
 }
