@@ -34,26 +34,29 @@
       return post;
     }
 
-    async create(dto: CreatePostDto) {
-      const [post] = await this.db
-        .insert(posts)
-        .values({
-          title: dto.title,
-          content: dto.content,
-          author: dto.author,
-        })
-        .returning();
+    async create(userId: number, dto: CreatePostDto) {
+  const [post] = await this.db
+    .insert(posts)
+    .values({
+      ...dto,
+      userId,
+    })
+    .returning();
 
-      return post;
-    }
+  return post;
+}
 
-    async update(id: number, dto: UpdatePostDto) {
-      await this.findOne(id);
+    async update(
+  userId: number,
+  postId: number,
+  dto: UpdatePostDto,
+)  {
+      await this.findOne(postId);
 
       const [updatedPost] = await this.db
         .update(posts)
         .set(dto)
-        .where(eq(posts.id, id))
+        .where(eq(posts.id, postId))
         .returning();
 
       return updatedPost;
