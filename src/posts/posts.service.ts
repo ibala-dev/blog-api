@@ -34,18 +34,12 @@
       return post;
     }
 
-    async create(userId: number, dto: CreatePostDto) {
-  const [post] = await this.db
-    .insert(posts)
-    .values({
-      ...dto,
-      userId,
-    })
-    .returning();
-
-  return post;
+    async create(createPostDto: CreatePostDto, user: any) {
+    return this.db.insert(posts).values({
+    ...createPostDto,
+    author: user.name,
+  });
 }
-
     async update(
   userId: number,
   postId: number,
