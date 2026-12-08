@@ -33,7 +33,7 @@ export class PostsController {
 
   @Post()
   create(@Req() req:any, @Body() dto: CreatePostDto) {
-    return this.postsService.create(req.user.id, dto);
+    return this.postsService.create(req.user, dto);
   }
 
   @Patch(':id')
