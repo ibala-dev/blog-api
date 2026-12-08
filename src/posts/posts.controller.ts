@@ -33,8 +33,6 @@
 
     @Post()
     create(@Req() req:AuthenticatedRequest, @Body() dto: CreatePostDto) {
-        console.log('REQUEST BODY:', dto);
-    console.log('AUTHENTICATED USER:', req.user);
       return this.postsService.create(dto,req.user);
     }
 

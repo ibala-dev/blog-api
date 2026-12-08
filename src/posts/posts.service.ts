@@ -8,6 +8,7 @@
   import { eq } from 'drizzle-orm';
   import { CreatePostDto } from './dto/create-post.dto';
   import {UpdatePostDto} from './dto/update-post.dto'
+import { date } from 'drizzle-orm/pg-core';
   @Injectable()
 
   export class PostsService {
@@ -36,17 +37,17 @@
 
     async create(createPostDto: CreatePostDto, user: any) {
     return this.db.insert(posts).values({
-    ...createPostDto,
-    author: user.name,
-  });
+    title:createPostDto.title,
+    content : createPostDto.content,
+    author : user.name
+  }).returning();
 }
-    async update(
+  async update(
   userId: number,
   postId: number,
   dto: UpdatePostDto,
 )  {
       await this.findOne(postId);
-
       const [updatedPost] = await this.db
         .update(posts)
         .set(dto)
