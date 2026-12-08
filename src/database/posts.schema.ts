@@ -4,7 +4,10 @@ import {
   varchar,
   text,
   timestamp,
+  integer,
 } from 'drizzle-orm/pg-core';
+
+import {user} from './user.schema'
 
 export const posts = pgTable('post', {
   id: serial('id').primaryKey(),
@@ -15,7 +18,9 @@ export const posts = pgTable('post', {
 
   content: text('content').notNull(),
 
-  author: varchar('author', { length: 255 }).notNull(),
+  authorId: integer('author_id')
+    .notNull()
+    .references(() => user.id),
 
   createdAt: timestamp('created_at')
     .defaultNow()
