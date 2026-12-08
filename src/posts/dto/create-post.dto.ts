@@ -14,9 +14,4 @@ export class CreatePostDto {
   @IsString()
   @IsNotEmpty()
   content: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  author: string;
 }
