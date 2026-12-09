@@ -1,8 +1,7 @@
 import {
   Injectable,
-  Inject,
+  Inject,ConflictException
 } from '@nestjs/common';
-
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
 
@@ -17,25 +16,34 @@ export class UsersService {
   ) {}
 
   // Create user
-  async create(
-    name: string,
-    email: string,
-    password: string,
-  ) {
-    const hashedPassword = await bcrypt.hash(password, 10);
+ async create(
+  name: string,
+  email: string,
+  password: string,
+) {
+  const existingUser = await this.findByEmail(email);
 
-    const [newUser] = await this.db
-      .insert(user)
-      .values({
-        name,
-        email,
-        password: hashedPassword,
-      })
-      .returning();
-
-    return newUser;
+  if (existingUser) {
+    throw new ConflictException('Email already registered');
   }
 
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const [newUser] = await this.db
+    .insert(user)
+    .values({
+      name,
+      email,
+      password: hashedPassword,
+    })
+    .returning({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    });
+
+  return newUser;
+}
   // Find user by email
   async findByEmail(email: string) {
     const [existingUser] = await this.db
